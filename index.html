@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>만화 추천 해줄까?</title>
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --kr: #2563eb;
+      --kr-bg: #eff6ff;
+      --jp: #e11d48;
+      --jp-bg: #fff1f2;
+      --accent: #111827;
+      --star: #f59e0b;
+      --star-bg: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 320px;
+      max-width: 560px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: block;
+    }
+
+    .wishlist-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .wishlist-btn.active {
+      background: var(--star-bg);
+      border-color: var(--star);
+      color: #92400e;
+    }
+
+    .count-pill {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .wishlist-btn.active .count-pill {
+      background: var(--star);
+      color: #111827;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .hero {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .stats {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .section-block {
+      margin-bottom: 36px;
+    }
+
+    .section-block.hidden {
+      display: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .section-badge.kr {
+      background: var(--kr-bg);
+      color: var(--kr);
+    }
+
+    .section-badge.jp {
+      background: var(--jp-bg);
+      color: var(--jp);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-count {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .card.saved {
+      border-color: var(--star);
+      background: linear-gradient(180deg, #fffdf5 0%, #ffffff 35%);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .genre-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .num-tag {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      font-weight: 700;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #4b5563;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .check-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .check-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .check-btn.checked {
+      background: var(--star-bg);
+      border-color: var(--star);
+      color: #92400e;
+    }
+
+    .wishlist-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 28px;
+      display: none;
+    }
+
+    .wishlist-panel.open {
+      display: block;
+    }
+
+    .wishlist-panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .wishlist-panel h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .small-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .small-btn:hover {
+      background: #f9fafb;
+    }
+
+    .small-btn.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .wishlist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wishlist-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--star-bg);
+      border: 1px solid #fde68a;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    .wishlist-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-weight: 800;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: #fff;
+      border: 1px dashed #d1d5db;
+      border-radius: 16px;
+      color: var(--muted);
+      display: none;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 12px 14px;
+      }
+      main {
+        padding: 18px 14px 56px;
+      }
+      .hero {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>만화 추천 해줄까?</span>
+        <span class="brand-badge">웹툰 &amp; 만화</span>
+      </div>
+      <div class="header-actions">
+        <div class="search-box">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="작품 제목, 장르, 키워드로 검색..."
+            aria-label="작품 검색"
+          />
+          <button id="clearSearchBtn" class="clear-btn" type="button" title="검색어 지우기">✕</button>
+        </div>
+        <button id="toggleWishlistViewBtn" class="wishlist-btn" type="button">
+          <span>★ 보고 싶은 목록</span>
+          <span id="wishlistCount" class="count-pill">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-tag">나의 취미 소개 · 한국 웹툰 20편 &amp; 일본 만화 8편</div>
+      <h1>만화 추천 해줄까?</h1>
+      <p>
+        로맨스·일상부터 뜨거운 스포츠, 스케일 큰 판타지·무협과 클래식 액션까지! 한국 웹툰과 일본 만화를 따로 모았어요.
+        검색해 보고, 끌리는 작품은 체크해서 <strong>보고 싶은 목록</strong>에 담아보세요.
+      </p>
+    </section>
+
+    <section id="wishlistPanel" class="wishlist-panel" aria-live="polite">
+      <div class="wishlist-panel-top">
+        <h2>★ 내가 체크한 보고 싶은 목록 (<span id="panelCount">0</span>)</h2>
+        <div class="panel-actions">
+          <button id="copyWishlistBtn" class="small-btn" type="button">목록 복사</button>
+          <button id="clearWishlistBtn" class="small-btn danger" type="button">전체 해제</button>
+        </div>
+      </div>
+      <div id="wishlistChips" class="wishlist-chips"></div>
+    </section>
+
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label="분류 탭">
+        <button class="tab-btn active" data-filter="all" type="button">전체 보기 (28)</button>
+        <button class="tab-btn" data-filter="kr" type="button">한국 웹툰만 (20)</button>
+        <button class="tab-btn" data-filter="jp" type="button">일본 만화만 (8)</button>
+        <button class="tab-btn" data-filter="saved" type="button">보고 싶은 목록만</button>
+      </div>
+      <div id="resultStats" class="stats">총 28개 작품 표시 중</div>
+    </div>
+
+    <section id="krSection" class="section-block">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-badge kr">한국 웹툰</span>
+          <h2 class="section-title">한국 웹툰 컬렉션</h2>
+        </div>
+        <span id="krCount" class="section-count">20편</span>
+      </div>
+      <div id="krGrid" class="grid"></div>
+    </section>
+
+    <section id="jpSection" class="section-block">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-badge jp">일본 만화</span>
+          <h2 class="section-title">일본 만화 컬렉션</h2>
+        </div>
+        <span id="jpCount" class="section-count">8편</span>
+      </div>
+      <div id="jpGrid" class="grid"></div>
+    </section>
+
+    <div id="emptyState" class="empty-state">
+      <p id="emptyMessage">조건에 맞는 작품이 없어요. 검색어나 필터를 바꿔보세요!</p>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const COMICS = [
+      // 한국 웹툰 (20편)
+      { id: "kr-1", region: "kr", title: "세레나", genre: "로맨스·드라마", desc: "화려한 호텔 상속녀 세레나를 중심으로 펼쳐지는 팽팽한 긴장감과 애틋한 감정선이 돋보이는 로맨스 드라마." },
+      { id: "kr-2", region: "kr", title: "작전명 순정", genre: "로맨스·학원", desc: "모태솔로 수애에게 다가오는 의외의 변수들과 설레는 짝사랑·청춘 감정을 섬세하게 풀어낸 학원 로맨스." },
+      { id: "kr-3", region: "kr", title: "유미의 세포들", genre: "일상·로맨스", desc: "평범한 직장인 유미의 머릿속 세포들이 사랑과 일상을 이끌어 가는 기발하고 공감 가는 인생 웹툰." },
+      { id: "kr-4", region: "kr", title: "연애혁명", genre: "개그·학원로맨스", desc: "공주영과 왕자림을 비롯한 개성 넘치는 친구들의 티격태격 우정과 성장, 유쾌한 개그가 어우러진 작품." },
+      { id: "kr-5", region: "kr", title: "별이삼샵", genre: "로맨스·일상", desc: "작은 가게를 배경으로 잔잔한 따뜻함과 풋풋한 설렘이 스며드는 힐링 감성 로맨스." },
+      { id: "kr-6", region: "kr", title: "스피릿핑거스", genre: "청춘·성장", desc: "무색무취 여고생 송우연이 개성 강한 색깔 모임 '스피릿핑거스'를 만나 진짜 자신을 찾아가는 성장 스토리." },
+      { id: "kr-7", region: "kr", title: "어쩌다 마주친 로맨스", genre: "로맨스", desc: "우연한 마주침에서 시작해 서로의 일상에 스며드는 달콤하고 담백한 매력의 로맨스 작품." },
+      { id: "kr-8", region: "kr", title: "해도 되는 로맨스", genre: "로맨스", desc: "망설임 끝에 다가오는 진심과 설렘의 순간을 경쾌하고 사랑스럽게 그린 로맨스." },
+      { id: "kr-9", region: "kr", title: "달콤한 사이코", genre: "스릴러·로맨스", desc: "아슬아슬한 긴장감과 예측할 수 없는 전개가 매력적인 반전 로맨스 스릴러." },
+      { id: "kr-10", region: "kr", title: "장르를 바꿔보도록 하겠습니다", genre: "판타지·로맨스", desc: "정해진 전개를 비틀며 새로운 방향으로 이야기를 이끌어 가는 유쾌하고 통쾌한 로맨스 판타지." },
+      { id: "kr-11", region: "kr", title: "가비지타임", genre: "스포츠·농구", desc: "해체 위기의 약체 농구부 지상고가 뭉쳐 코트 위에서 땀과 투지로 기적을 써 내려가는 정통 스포츠 명작." },
+      { id: "kr-12", region: "kr", title: "빌드업", genre: "스포츠·축구", desc: "한 단계씩 전술과 호흡을 맞춰 가며 팀이 성장하는 과정을 생생하게 담은 축구 성장물." },
+      { id: "kr-13", region: "kr", title: "위닝샷", genre: "스포츠", desc: "승부를 가르는 결정적 한 방을 향한 집중력과 치열한 승부욕이 살아 있는 스포츠 웹툰." },
+      { id: "kr-14", region: "kr", title: "고교야구타이쿤", genre: "스포츠·야구", desc: "고교 야구의 전략과 승부, 선수들의 패기를 흥미진진하게 풀어낸 야구 작품." },
+      { id: "kr-15", region: "kr", title: "고고농구", genre: "스포츠·농구", desc: "코트를 달리는 속도감과 팀워크의 짜릿함을 느낄 수 있는 경쾌한 농구 웹툰." },
+      { id: "kr-16", region: "kr", title: "화산귀환", genre: "무협·판타지", desc: "망해버린 화산파의 부흥을 위해 돌아온 청명의 호쾌한 검술과 사이다 전개가 돋보이는 인기 무협." },
+      { id: "kr-17", region: "kr", title: "전지적 독자 시점", genre: "판타지·현대판타지", desc: "내가 읽던 소설 속 세계가 현실이 된 날, 결말을 아는 유일한 독자 김독자의 생존과 분투기." },
+      { id: "kr-18", region: "kr", title: "신의 탑", genre: "판타지·모험", desc: "탑 꼭대기에서 모든 것을 이룰 수 있다는 전설을 따라 탑에 오른 밤과 동료들의 장대한 모험." },
+      { id: "kr-19", region: "kr", title: "광마회귀", genre: "무협·코미디", desc: "광기에 가까운 독보적 캐릭터와 예측 불허의 입담, 압도적 무공이 어우러진 개성 만점 무협." },
+      { id: "kr-20", region: "kr", title: "진눈깨비소년", genre: "감성·드라마", desc: "차가운 계절 속 스치는 온기와 여운이 오래 남는 서정적인 감성 드라마." },
+
+      // 일본 만화 (8편)
+      { id: "jp-1", region: "jp", title: "원피스", genre: "모험·액션", desc: "해적왕을 꿈꾸는 루피와 밀짚모자 해적단이 위대한 항로에서 펼치는 방대한 세계관과 동료애의 대서사시." },
+      { id: "jp-2", region: "jp", title: "헌터x헌터", genre: "액션·판타지·모험", desc: "헌터가 되기 위해 떠난 곤과 친구들의 여정, 치밀한 넨(念) 능력 전투와 심리전이 돋보이는 걸작." },
+      { id: "jp-3", region: "jp", title: "유유백서", genre: "액션·초자연", desc: "불량 소년 우라메시 유스케가 영계탐정이 되어 요괴들과 맞서 싸우며 성장하는 90년대 레전드 액션." },
+      { id: "jp-4", region: "jp", title: "드래곤볼", genre: "액션·격투·모험", desc: "손오공의 끝없는 강함을 향한 도전과 박진감 넘치는 격투 연출로 전 세계 만화사에 획을 그은 고전." },
+      { id: "jp-5", region: "jp", title: "H2", genre: "스포츠·청춘·야구", desc: "아다치 미쓰루 특유의 담백한 대사와 여백, 야구와 청춘의 엇갈린 마음이 어우러진 명작." },
+      { id: "jp-6", region: "jp", title: "러프", genre: "스포츠·청춘", desc: "집안의 악연 속에서도 수영과 서로를 향한 마음을 키워 가는 청춘 스포츠 로맨스." },
+      { id: "jp-7", region: "jp", title: "슛", genre: "스포츠·축구", desc: "축구부에 대한 뜨거운 열정과 선배·동료들과의 인연을 그린 클래식 학원 축구 만화." },
+      { id: "jp-8", region: "jp", title: "진격의 거인", genre: "다크판타지·액션", desc: "거대한 벽 안에서 살아남으려는 인류와 거인의 비밀을 둘러싼 충격적 반전과 묵직한 서사." }
+    ];
+
+    const STORAGE_KEY = "manga_recommend_wishlist_v1";
+
+    let state = {
+      search: "",
+      filter: "all", // all | kr | jp | saved
+      wishlistOpen: false,
+      wishlist: loadWishlist()
+    };
+
+    function loadWishlist() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveWishlist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.wishlist));
+      } catch {
+        // 저장소 제한 환경에서도 정상 동작하도록 무시
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+
+    function toggleWishlist(id) {
+      const target = COMICS.find((c) => c.id === id);
+      if (!target) return;
+
+      const idx = state.wishlist.indexOf(id);
+      if (idx > -1) {
+        state.wishlist.splice(idx, 1);
+        showToast(`'${target.title}'을(를) 보고 싶은 목록에서 뺐어요.`);
+      } else {
+        state.wishlist.push(id);
+        showToast(`'${target.title}'을(를) 보고 싶은 목록에 담았어요!`);
+      }
+      saveWishlist();
+      render();
+    }
+
+    function matchesQuery(comic, q) {
+      if (!q) return true;
+      const needle = q.toLowerCase().trim();
+      return (
+        comic.title.toLowerCase().includes(needle) ||
+        comic.genre.toLowerCase().includes(needle) ||
+        comic.desc.toLowerCase().includes(needle)
+      );
+    }
+
+    function createCard(comic, indexLabel) {
+      const isSaved = state.wishlist.includes(comic.id);
+      const card = document.createElement("article");
+      card.className = `card${isSaved ? " saved" : ""}`;
+
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="genre-tag">${comic.genre}</span>
+            <span class="num-tag">#${indexLabel}</span>
+          </div>
+          <h3 class="card-title">${comic.title}</h3>
+          <p class="card-desc">${comic.desc}</p>
+        </div>
+        <div class="card-footer">
+          <button
+            type="button"
+            class="check-btn${isSaved ? " checked" : ""}"
+            aria-pressed="${isSaved}"
+            data-id="${comic.id}"
+          >
+            <span>${isSaved ? "★ 보고 싶은 목록에 추가됨" : "☆ 보고 싶은 목록에 추가"}</span>
+          </button>
+        </div>
+      `;
+
+      card.querySelector(".check-btn").addEventListener("click", () => {
+        toggleWishlist(comic.id);
+      });
+
+      return card;
+    }
+
+    function renderWishlistPanel() {
+      const panel = document.getElementById("wishlistPanel");
+      const chipsEl = document.getElementById("wishlistChips");
+      const panelCountEl = document.getElementById("panelCount");
+      const wishlistCountEl = document.getElementById("wishlistCount");
+      const toggleBtn = document.getElementById("toggleWishlistViewBtn");
+
+      wishlistCountEl.textContent = state.wishlist.length;
+      panelCountEl.textContent = state.wishlist.length;
+      toggleBtn.classList.toggle("active", state.wishlistOpen || state.filter === "saved");
+
+      const shouldOpen = state.wishlistOpen || state.filter === "saved";
+      panel.classList.toggle("open", shouldOpen);
+
+      if (!shouldOpen) return;
+
+      chipsEl.innerHTML = "";
+      if (state.wishlist.length === 0) {
+        chipsEl.innerHTML = `<span style="color: var(--muted); font-size: 0.9rem;">아직 체크한 작품이 없어요. 카드 아래 버튼을 눌러 추가해 보세요!</span>`;
+        return;
+      }
+
+      state.wishlist.forEach((id) => {
+        const comic = COMICS.find((c) => c.id === id);
+        if (!comic) return;
+
+        const chip = document.createElement("span");
+        chip.className = "wishlist-chip";
+        const regionText = comic.region === "kr" ? "한국" : "일본";
+        chip.innerHTML = `
+          <span>[${regionText}] ${comic.title}</span>
+          <button type="button" title="제거" aria-label="${comic.title} 제거">✕</button>
+        `;
+        chip.querySelector("button").addEventListener("click", () => toggleWishlist(id));
+        chipsEl.appendChild(chip);
+      });
+    }
+
+    function render() {
+      renderWishlistPanel();
+
+      const krSection = document.getElementById("krSection");
+      const jpSection = document.getElementById("jpSection");
+      const krGrid = document.getElementById("krGrid");
+      const jpGrid = document.getElementById("jpGrid");
+      const krCount = document.getElementById("krCount");
+      const jpCount = document.getElementById("jpCount");
+      const resultStats = document.getElementById("resultStats");
+      const emptyState = document.getElementById("emptyState");
+      const emptyMessage = document.getElementById("emptyMessage");
+
+      const filteredKr = COMICS.filter((c) => {
+        if (c.region !== "kr") return false;
+        if (state.filter === "jp") return false;
+        if (state.filter === "saved" && !state.wishlist.includes(c.id)) return false;
+        return matchesQuery(c, state.search);
+      });
+
+      const filteredJp = COMICS.filter((c) => {
+        if (c.region !== "jp") return false;
+        if (state.filter === "kr") return false;
+        if (state.filter === "saved" && !state.wishlist.includes(c.id)) return false;
+        return matchesQuery(c, state.search);
+      });
+
+      krGrid.innerHTML = "";
+      filteredKr.forEach((comic, idx) => {
+        krGrid.appendChild(createCard(comic, idx + 1));
+      });
+      krCount.textContent = `${filteredKr.length}편`;
+      krSection.classList.toggle("hidden", state.filter === "jp" || filteredKr.length === 0);
+
+      jpGrid.innerHTML = "";
+      filteredJp.forEach((comic, idx) => {
+        jpGrid.appendChild(createCard(comic, idx + 1));
+      });
+      jpCount.textContent = `${filteredJp.length}편`;
+      jpSection.classList.toggle("hidden", state.filter === "kr" || filteredJp.length === 0);
+
+      const totalShown = filteredKr.length + filteredJp.length;
+      resultStats.textContent = `총 ${totalShown}개 작품 표시 중`;
+
+      if (totalShown === 0) {
+        emptyState.classList.add("visible");
+        emptyMessage.textContent =
+          state.filter === "saved"
+            ? "보고 싶은 목록에 담긴 작품이 없어요. 마음에 드는 작품을 체크해 보세요!"
+            : "검색어나 필터 조건에 맞는 작품이 없어요.";
+      } else {
+        emptyState.classList.remove("visible");
+      }
+    }
+
+    // 이벤트 연결
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      clearSearchBtn.classList.toggle("visible", state.search.length > 0);
+      render();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      state.search = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.remove("visible");
+      render();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("toggleWishlistViewBtn").addEventListener("click", () => {
+      state.wishlistOpen = !state.wishlistOpen;
+      render();
+    });
+
+    document.getElementById("copyWishlistBtn").addEventListener("click", async () => {
+      if (state.wishlist.length === 0) {
+        showToast("복사할 작품이 없어요.");
+        return;
+      }
+      const lines = state.wishlist
+        .map((id) => COMICS.find((c) => c.id === id))
+        .filter(Boolean)
+        .map((c, i) => `${i + 1}. [${c.region === "kr" ? "한국 웹툰" : "일본 만화"}] ${c.title}`);
+
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("보고 싶은 목록을 클립보드에 복사했어요!");
+      } catch {
+        showToast("복사에 실패했어요. 직접 선택해서 복사해 주세요.");
+      }
+    });
+
+    document.getElementById("clearWishlistBtn").addEventListener("click", () => {
+      if (state.wishlist.length === 0) return;
+      state.wishlist = [];
+      saveWishlist();
+      showToast("보고 싶은 목록을 모두 비웠어요.");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
